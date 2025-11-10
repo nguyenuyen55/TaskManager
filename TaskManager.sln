@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34330.188
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Service.AuthAPI", "Service.AuthAPI\Service.AuthAPI.csproj", "{5668E95C-04B4-4FDE-84A0-45720B2C1030}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Web.TaskManager", "Web.TaskManager\Web.TaskManager.csproj", "{F739B1F9-FF42-45E1-ABBF-9540E06C95A4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5668E95C-04B4-4FDE-84A0-45720B2C1030}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5668E95C-04B4-4FDE-84A0-45720B2C1030}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5668E95C-04B4-4FDE-84A0-45720B2C1030}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5668E95C-04B4-4FDE-84A0-45720B2C1030}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F739B1F9-FF42-45E1-ABBF-9540E06C95A4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F739B1F9-FF42-45E1-ABBF-9540E06C95A4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F739B1F9-FF42-45E1-ABBF-9540E06C95A4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F739B1F9-FF42-45E1-ABBF-9540E06C95A4}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6791623C-809B-4367-B0BE-3C12B4E63C41}
+	EndGlobalSection
+EndGlobal

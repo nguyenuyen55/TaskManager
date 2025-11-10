@@ -1,0 +1,220 @@
+﻿@using Newtonsoft.Json
+
+@{
+    ViewData["Title"] = "List User";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model ListUserViewModel
+<!-- Content -->
+<div class="content">
+    <div class="header">
+        <form id="SearchUserForm" action="/user/list" method="get">
+            <input id="Keyword" name="Keyword" type="text" placeholder="Search account" value="@Model.SearchModel.Keyword" onblur="SearchUser()">
+        </form>
+        <button onclick="UserDetail(0)">Add new</button>
+    </div>
+
+    <div class="item-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Role</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    var rowNumber = 0;
+                    foreach(var user in Model.ListUser)
+                    {
+                        rowNumber++;
+                            <tr>
+                                <td>@(Model.SearchModel.Skip+rowNumber)</td>
+                                <td>@user.FullName<br><small>@user.Email</small></td>
+                                <td>@user.Title</td>
+                                <td><span class="status active">@(user.Status==Web.TaskManager.Core.Enum.UserStatusEnum.active?"active":"deactive")</span></td>
+                                <td>@user.Role.ToString()</td>
+                                <td><button class="edit-btn" onclick="UserDetail(@user.Id)">Edit</button></td>
+                        </tr>
+                    }
+
+                }
+
+
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        @if (Model.SearchModel.PageTotalc > 0)
+        {
+            @if (Model.SearchModel.PageIndex > 1)
+            {
+                <button onclick="ChangePage(@(Model.SearchModel.PageIndex-1))">← Previous</button>
+            }
+
+            for(var i = 1; i <= Model.SearchModel.PageTotalc; i++)
+            {
+                var active = i== Model.SearchModel.PageIndex ? "active" : ""; 
+                <button onclick="ChangePage(@i)" class="@active">@i</button>
+            }
+            @if (Model.SearchModel.PageIndex < Model.SearchModel.PageTotalc)
+            {
+                <button onclick="ChangePage(@(Model.SearchModel.PageIndex+1))">Next →</button>
+            }
+
+        }
+
+    </div>
+</div>
+
+<div id="UserPopup" class="modal">
+    <div class="popup popup-overlay">
+        <header>
+            <h2 id="PopupTitle"></h2>
+            <button class="close-btn" onclick="ClosePopup()">
+                &times;
+            </button>
+        </header>
+        <form id="SaveUserForm" action="/user/save" method="post">
+            <input hidden type="number" id="Id" name="Id" value="0" />
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="FullName">Full Name</label>
+                    <input style="width: 100%" type="text" id="FullName" name="FullName" value="" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="Name">User Name <span style="color:red">(*)</span></label>
+                    <input type="text" id="UserName" name="UserName" value="" />
+                </div>
+                <div class="form-group">
+                    <label for="Email">Email <span style="color:red">(*)</span></label>
+                    <input type="Email" id="Email" name="Email" value="" />
+                </div>
+            </div>
+            <div id="PasswordSection" class="form-row">
+                <div class="form-group">
+                    <label for="Password">Password <span style="color:red">(*)</span></label>
+                    <input style="width: 100%" type="text" id="Password" name="Password" value="" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="Title">Title</label>
+                <textarea id="Title" name="Title"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="Status">Status</label>
+                    <select id="Status" name="Status">
+                        <option value="@((int) Web.TaskManager.Core.Enum.UserStatusEnum.active)">Active</option>
+                        <option value="@((int) Web.TaskManager.Core.Enum.UserStatusEnum.Deactive)">Deactive</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="Role">Role</label>
+                    <select id="Role" name="Role">
+                        <option value="@((int) Web.TaskManager.Core.Enum.RoleEnum.Admin)">Admin</option>
+                        <option value="@((int) Web.TaskManager.Core.Enum.RoleEnum.User)">User</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+        <footer>
+            <button class="btn-cancel" onclick="ClosePopup()">Cancel</button>
+            <button type="submit" form="SaveUserForm" class="btn-save">Save</button>
+        </footer>
+    </div>
+</div>
+
+<script>
+    ActiveMenu = "Menu_ListUser";
+    var ListUser = @Html.Raw(JsonConvert.SerializeObject(Model.ListUser));
+
+    // submit form tìm kiếm
+    function SearchUser() {
+        document.getElementById("SearchUserForm").submit();
+    }
+
+    // hàm khi chọn trang, nút back, next
+    function ChangePage(page) {
+
+        // Lấy URL hiện tại
+        var url = new URL(location.href);
+
+        // Sử dụng URLSearchParams để thay đổi giá trị
+        url.searchParams.set('pageIndex', page);
+
+        // Cập nhật URL trên trình duyệt (nếu cần)
+        location.href = url.toString();
+    }
+
+    function UserDetail(id) {
+        // đặt tên cho popup
+        if (id == 0) {
+            document.getElementById('PopupTitle').innerHTML = "Add User";
+        } else {
+            document.getElementById('PopupTitle').innerHTML = "Edit User";
+        }
+
+        ClearPopup()
+
+        if (id > 0) {
+            // lấy thông tin user từ danh sách
+            var user = ListUser.find(t => t.Id == id);
+
+            // set giá trị thông tin user
+            document.getElementById('Id').value = user.Id;
+            document.getElementById('FullName').value = user.FullName;
+            document.getElementById('UserName').value = user.UserName;
+            document.getElementById('Email').value = user.Email;
+            document.getElementById('Title').value = user.Title;
+            document.getElementById('Status').value = user.Status;
+            document.getElementById('Role').value = user.Role;
+        } else {
+            // hiển thị ô nhập mật khẩu khi tạo user
+            document.getElementById('PasswordSection').style.display = 'block';
+        }
+
+        OpenPopup();
+    }
+
+    // xóa đưa giá trị cũ của popup
+    function ClearPopup() {
+        document.getElementById('Id').value = 0;
+        document.getElementById('FullName').value = '';
+        document.getElementById('UserName').value = '';
+        document.getElementById('Password').value = '';
+        document.getElementById('Email').value = '';
+        document.getElementById('Title').value = '';
+        document.getElementById('Status').value = 1;
+        document.getElementById('Role').value = 0;
+
+        document.getElementById('PasswordSection').style.display = 'none';
+    }
+
+    function ClosePopup() {
+        document.getElementById('UserPopup').style.display = 'none';
+    }
+
+    // mở popup
+    function OpenPopup() {
+        document.getElementById('UserPopup').style.display = 'block';
+    }
+
+    // // Đóng popup khi click ra bên ngoài popup
+    // window.onclick = function (event) {
+    //     if (event.target == document.getElementById("UserPopup")) {
+    //         ClosePopup();
+    //     }
+    // }
+
+</script>
+
+
